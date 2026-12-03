@@ -22,13 +22,13 @@ Give each subagent a bounded task, coordinate shared files, and review its resul
 
 Use `agy` for independent investigations, second opinions, or focused reviews when a separate model is useful or the harness has no suitable native subagent. Each `--print` invocation runs one worker. Run independent workers in parallel when useful and reconcile their findings before applying changes.
 
-From the relevant workspace, start a sandboxed, read-only review with:
+From the relevant writable workspace, start a sandboxed headless worker with edit permission:
 
 ```sh
-agy --sandbox --mode plan --model gemini-4-hydrogen-low --print 'Review the change in the named files. Do not edit. Return findings with file and line references.'
+agy --sandbox --mode accept-edits --model gemini-4-hydrogen-low --print 'Apply the requested change in the named files. Report edits and verification.'
 ```
 
-Replace the example prompt with the actual task and paths. Include only context authorized for the external provider. Add `--agent NAME` when a suitable named agent appears in `agy agents`. For explicitly delegated edits, use `--mode accept-edits` in a writable workspace or isolated worktree and review the resulting diff. Keep `--sandbox` enabled and follow the host harness's approval rules.
+Keep `--mode accept-edits` on headless worker invocations so file edits can proceed without an interactive approval. Replace the example prompt with the actual task and paths. For review-only work, explicitly tell the worker to inspect files without editing. Include only context authorized for the external provider. Add `--agent NAME` when a suitable named agent appears in `agy agents`. Use isolated worktrees when editing workers could overlap, and review the resulting diffs. Keep `--sandbox` enabled and follow the host harness's approval rules.
 
 ### Last verified inventory (2026-12-03)
 
