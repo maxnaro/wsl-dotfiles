@@ -18,6 +18,30 @@ Base model choices on the current harness's available models and documented cost
 
 Give each subagent a bounded task, coordinate shared files, and review its results. Remain responsible for integration and verification. Respect explicit task restrictions, available tools, and higher-priority instructions.
 
+## Antigravity (`agy`) subagents
+
+Use `agy` for independent investigations, second opinions, or focused reviews when a separate model is useful or the harness has no suitable native subagent. Each `--print` invocation runs one worker. Run independent workers in parallel when useful and reconcile their findings before applying changes.
+
+From the relevant workspace, start a sandboxed, read-only review with:
+
+```sh
+agy --sandbox --mode plan --model gemini-4-hydrogen-low --print 'Review the change in the named files. Do not edit. Return findings with file and line references.'
+```
+
+Replace the example prompt with the actual task and paths. Include only context authorized for the external provider. Add `--agent NAME` when a suitable named agent appears in `agy agents`. For explicitly delegated edits, use `--mode accept-edits` in a writable workspace or isolated worktree and review the resulting diff. Keep `--sandbox` enabled and follow the host harness's approval rules.
+
+### Last verified inventory (2026-12-03)
+
+`agy agents` returned no named agents. Omit `--agent` to use the default agent. `agy models` listed:
+
+- `gemini-4-hydrogen-low` for bounded searches and reviews.
+- `gemini-4-hydrogen-medium` for tasks that need more reasoning.
+- `gemini-4-hydrogen-high` and `gemini-4-hydrogen-xhigh` for work that needs deeper reasoning.
+
+These are workload defaults based on the tier names. Start with the lowest suitable tier and increase it when the task or results warrant it.
+
+If a command, agent, or model stops working, use `command -v agy`, `agy --help`, `agy agents`, and `agy models` to check the installation and current options. A host sandbox can block the local server from binding to localhost. Follow the host's approval flow for that case and keep the CLI sandbox enabled. Retry a corrected invocation with a small prompt. Update this section in the same change with the verified command, inventory, and date. If verification is blocked, record the specific blocker and retain the last verified inventory. Use a suitable native subagent or continue directly if `agy` remains unavailable.
+
 # Commits
 
 Commit changes with conventional commits, with logical separation, including any uncommitted changes prior to your own
