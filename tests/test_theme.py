@@ -108,6 +108,7 @@ class Theme(unittest.TestCase):
             config = (codex / 'config.toml').read_text()
             self.assertEqual(config, original.replace('[tui]\n', '[tui]\ntheme = "dotfiles-kimbie-light"\n'))
         self.assertEqual(command.set_toml_key('', 'tui', 'theme', 'a'), '[tui]\ntheme = "a"\n')
+        self.assertEqual(command.set_toml_key('[tui] # note\nx = 1\n', 'tui', 'theme', 'a'), '[tui] # note\ntheme = "a"\nx = 1\n')
         self.assertEqual(command.mix('#FFFFFF', '#000000', 0.5), '#808080')
 
     def test_apps_reports_codex_configuration_without_session_warning(self):
@@ -450,6 +451,16 @@ class Theme(unittest.TestCase):
             self.assertEqual(len(mode['ansi']), 16)
             for color in mode['ansi']:
                 self.assertRegex(color, '^#[0-9A-Fa-f]{6}$')
+
+    def test_installer_app_opt_out(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = self.isolated(directory)
+            env.update(HOME=directory, DOTFILES_THEME_NO_APPS='1')
+            settings = Path(env['CLAUDE_CONFIG_DIR']) / 'settings.json'
+            settings.write_text('{"theme":"auto"}\n')
+            result = subprocess.run([str(ROOT / 'themes/install.sh')], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(settings.read_text(), '{"theme":"auto"}\n')
 
 
 if __name__ == '__main__':

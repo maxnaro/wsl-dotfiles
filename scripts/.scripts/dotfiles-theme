@@ -131,8 +131,8 @@ def set_toml_key(text, section, key, value):
     """Set `key = "value"` in a TOML [section] with a line edit, leaving everything else untouched."""
     lines, line = text.splitlines(), f'{key} = "{value}"'
     try:
-        start = lines.index(f'[{section}]')
-    except ValueError:
+        start = next(i for i, item in enumerate(lines) if re.fullmatch(r'\s*\[' + re.escape(section) + r'\]\s*(?:#.*)?', item))
+    except StopIteration:
         return text.rstrip('\n') + ('\n\n' if text.strip() else '') + f'[{section}]\n{line}\n'
     end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith('[')), len(lines))
     for i in range(start + 1, end):
