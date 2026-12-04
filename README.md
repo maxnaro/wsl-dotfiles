@@ -88,7 +88,7 @@ It also builds the Rust `tmux-runcat` plugin and installs its bundled fonts.
    - `bash/.bash_aliases` -> `~/.bash_aliases`
    - `bash/.inputrc` -> `~/.inputrc`
    - `fish/.config/fish` -> `~/.config/fish`
-   - `git/.gitconfig` -> `~/.gitconfig`
+   - `git/.gitconfig` -> `~/.gitconfig` (machine-specific settings and credential helpers go in untracked `~/.gitconfig.local`, included last; HTTPS GitHub remotes still push over SSH)
    - `scripts/.scripts/auto_venv.sh` -> `~/.scripts/auto_venv.sh`
    - `nvim/.config/nvim` -> `~/.config/nvim`
    - `tmux/.config/tmux` -> `~/.config/tmux`
@@ -123,7 +123,13 @@ Only the instruction file is managed; Codex runtime state stays local.
 
 Setup also links the same policy to
 `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md` for Claude Code, with the same
-backup and rerun behavior. Existing Claude settings and permissions stay local.
+backup and rerun behavior. Setup also adds a `SessionStart` hook to Claude's
+`settings.json` that injects explicit caveman ultra rules as session context on
+every start, resume, clear, and compact, plus a `UserPromptSubmit` hook that
+repeats a short reminder each turn. Saying "normal mode" or "stop caveman"
+turns both off for that session until the next start or clear. A status line
+shows the working directory and git branch. A custom status line is left untouched. Existing
+Claude settings and permissions stay local.
 Both tools share one policy source. `stow codex` installs only the Codex link;
 use setup to install both integrations.
 
@@ -133,6 +139,19 @@ In fresh Claude Code sessions inside and outside this repository, run
 Start a fresh Codex session inside and outside this repository and ask it to
 summarize its loaded delegation instructions. Both should report the standing
 request. Other devices inherit the preference after installing these dotfiles.
+
+### Claude Code usage limits and handoffs
+
+`./setup.sh` installs Jin Bai's [My Time Has Come](https://github.com/JinBa1/my-time-has-come)
+and activates it for Claude Code when the CLI is available and uses the default
+`~/.claude` directory. Start a fresh Claude Code session after activation.
+At 85% of the five-hour window, mthc asks Claude to wrap up. At 95%, it blocks
+further tool calls and writes a handoff under `.mthc/` in the working directory.
+Your local thresholds and usage state live in `~/.config/mthc/`.
+
+Run `mthc doctor` to check the integration and `mthc uninstall` to remove the
+hooks and restore the prior statusline. If you install Claude Code later, rerun
+setup to activate mthc. Keep `~/.local/bin` on the PATH Claude Code inherits.
 
 ### Tmux startup and recovery
 

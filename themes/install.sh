@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install theme controls without downloading tools or rebuilding plugins.
 set -euo pipefail
-root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+root=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)
 link() {
     local source=$1 destination=$2 backup
     mkdir -p -- "$(dirname -- "$destination")"
@@ -21,7 +21,7 @@ link "$root/atuin/.config/atuin/themes" "${XDG_CONFIG_HOME:-$HOME/.config}/atuin
 "$HOME/.local/bin/dotfiles-theme" apply
 # Claude Code: follow the generated custom theme unless another theme was chosen.
 claude=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
-if [[ -d $claude ]]; then
+if [[ ${DOTFILES_THEME_NO_APPS:-0} != 1 && -d $claude ]]; then
     python3 - "$claude/settings.json" <<'EOF'
 import json, os, sys, tempfile
 path = sys.argv[1]
