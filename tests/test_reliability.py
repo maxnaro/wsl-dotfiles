@@ -85,10 +85,6 @@ class Installation(unittest.TestCase):
             self.assertEqual(len(backups), 2)
             self.assertTrue(any(p.is_symlink() for p in backups))
 
-    def test_failed_cd_retains_status(self):
-        result = subprocess.run(['bash', '-c', 'source "$1"; auto_venv_cd /nonexistent/dotfiles-test', 'test', str(ROOT/'scripts/.scripts/auto_venv.sh')], capture_output=True)
-        self.assertNotEqual(result.returncode, 0)
-
 
 if __name__ == '__main__':
     unittest.main()

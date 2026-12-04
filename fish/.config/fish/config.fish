@@ -47,6 +47,8 @@ if test "$DOTFILES_NO_TMUX" != 1; and test -z "$TMUX"; and isatty stdin; and isa
     end
 end
 
+_dotfiles_auto_venv
+
 # Format man pages with bat (CachyOS style)
 if type -q bat
     set -gx MANROFFOPT "-c"
