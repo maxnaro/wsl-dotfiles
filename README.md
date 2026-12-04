@@ -391,6 +391,11 @@ history searches, pickers, and other embedded terminals if colors persist. Shell
 prompts, Fish syntax, fzf, bat previews/man pages, eza, and Atuin use terminal ANSI
 colors. Windows desktop appearance remains independent.
 
+On macOS, applying a mode also switches the system appearance through
+`osascript`, so Ghostty (configured with light and dark themes) and other apps
+follow it. The first run asks for permission to control System Events. Set
+`DOTFILES_THEME_NO_MACOS=1` to leave the system appearance alone.
+
 `windows-terminal/settings.json` tracks the imported Windows Terminal configuration,
 including profiles, defaults, fonts, shortcuts, and the original Chocolatier scheme.
 The live file stays at its native Windows location; this is managed apply rather
