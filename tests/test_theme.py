@@ -289,8 +289,9 @@ class Theme(unittest.TestCase):
                 command.macos('dark')
                 self.assertIn('set dark mode to true', run.call_args.args[0][-1])
                 run.return_value = subprocess.CompletedProcess([], 1, '', 'not authorised')
-                with self.assertRaisesRegex(RuntimeError, 'not authorised'):
-                    command.macos('dark')
+                with redirect_stderr(StringIO()) as err:
+                    self.assertEqual(command.macos('dark'), 'appearance not changed')
+                self.assertIn('Warning: macOS appearance not changed: not authorised', err.getvalue())
             with unittest.mock.patch.object(command.sys, 'platform', 'darwin'), \
                  unittest.mock.patch.dict(os.environ, {'DOTFILES_THEME_NO_MACOS': '1'}):
                 run.reset_mock()

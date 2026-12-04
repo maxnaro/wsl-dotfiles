@@ -113,7 +113,10 @@ def macos(mode):
                              f'tell application "System Events" to tell appearance preferences to set dark mode to {dark}'],
                             capture_output=True, text=True)
     if result.returncode:
-        raise RuntimeError(result.stderr.strip() or 'macOS appearance update failed')
+        reason = result.stderr.strip() or 'macOS appearance update failed'
+        print(f'Warning: macOS appearance not changed: {reason}; allow your terminal to control '
+              'System Events in System Settings > Privacy & Security > Automation', file=sys.stderr)
+        return 'appearance not changed'
     return 'appearance set'
 
 

@@ -393,8 +393,11 @@ colors. Windows desktop appearance remains independent.
 
 On macOS, applying a mode also switches the system appearance through
 `osascript`, so Ghostty (configured with light and dark themes) and other apps
-follow it. The first run asks for permission to control System Events. Set
-`DOTFILES_THEME_NO_MACOS=1` to leave the system appearance alone.
+follow it. The first run asks for permission to control System Events (System
+Settings > Privacy & Security > Automation). If that fails, for example without
+the grant or over SSH, apply prints a warning and still updates tmux, Claude
+Code and the saved mode. Set `DOTFILES_THEME_NO_MACOS=1` to leave the system
+appearance alone.
 
 `windows-terminal/settings.json` tracks the imported Windows Terminal configuration,
 including profiles, defaults, fonts, shortcuts, and the original Chocolatier scheme.
