@@ -88,7 +88,7 @@ It also builds the Rust `tmux-runcat` plugin and installs its bundled fonts.
    - `bash/.bash_aliases` -> `~/.bash_aliases`
    - `bash/.inputrc` -> `~/.inputrc`
    - `fish/.config/fish` -> `~/.config/fish`
-   - `git/.gitconfig` -> `~/.gitconfig`
+   - `git/.gitconfig` -> `~/.gitconfig` (machine-specific settings and credential helpers go in untracked `~/.gitconfig.local`, included last; HTTPS GitHub remotes still push over SSH)
    - `scripts/.scripts/auto_venv.sh` -> `~/.scripts/auto_venv.sh`
    - `nvim/.config/nvim` -> `~/.config/nvim`
    - `tmux/.config/tmux` -> `~/.config/tmux`
