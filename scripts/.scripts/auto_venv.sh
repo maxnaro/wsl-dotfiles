@@ -1,27 +1,30 @@
-#!/bin/bash
-# Description: Automatically activate/deactivate Python venvs on 'cd'
-
-auto_venv_cd() {
-  builtin cd "$@" || return
-
-  local venv_dir
-  # Check for common venv names
-  for venv_dir in .venv venv env; do
-    if [[ -f "$venv_dir/bin/activate" ]]; then
-      if [[ "${VIRTUAL_ENV:-}" != "$(pwd)/$venv_dir" ]]; then
-        source "$venv_dir/bin/activate"
-      fi
-      return
+# Bash/Zsh prompt hook. Only deactivate environments activated by this hook.
+_dotfiles_auto_venv() {
+    local candidate
+    if [[ -n ${VIRTUAL_ENV:-} && ${VIRTUAL_ENV:-} != "${_DOTFILES_AUTO_VENV:-}" ]]; then
+        return 0
     fi
-  done
-
-  # Auto-deactivate if you leave the project tree
-  if [[ -n "${VIRTUAL_ENV:-}" ]]; then
-    if [[ "$PWD"/ != "$(dirname "${VIRTUAL_ENV:-}")"/* ]]; then
-      if declare -F deactivate >/dev/null; then deactivate; fi
+    for candidate in .venv venv env; do
+        if [[ -f "$PWD/$candidate/bin/activate" ]]; then
+            candidate="$PWD/$candidate"
+            if [[ ${VIRTUAL_ENV:-} != "$candidate" ]]; then
+                if [[ -n ${_DOTFILES_AUTO_VENV:-} ]] && typeset -f deactivate >/dev/null; then
+                    deactivate
+                fi
+                source "$candidate/bin/activate"
+                _DOTFILES_AUTO_VENV="$candidate"
+            fi
+            return 0
+        fi
+    done
+    if [[ -n ${_DOTFILES_AUTO_VENV:-} && -n ${VIRTUAL_ENV:-} ]]; then
+        case "$PWD/" in
+            "${_DOTFILES_AUTO_VENV%/*}/"*) ;;
+            *)
+                typeset -f deactivate >/dev/null && deactivate
+                unset _DOTFILES_AUTO_VENV
+                ;;
+        esac
     fi
-  fi
+    return 0
 }
-
-# Override the standard cd command with our wrapper function
-alias cd='auto_venv_cd'

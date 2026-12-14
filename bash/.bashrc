@@ -151,7 +151,12 @@ if command -v pyenv >/dev/null 2>&1; then
   }
 
 fi
-[[ -f ~/.scripts/auto_venv.sh ]] && source ~/.scripts/auto_venv.sh
+if [[ -f ~/.scripts/auto_venv.sh ]]; then
+  source ~/.scripts/auto_venv.sh
+  if [[ ! " ${PROMPT_COMMAND[*]} " == *' _dotfiles_auto_venv '* ]]; then
+    PROMPT_COMMAND+=(_dotfiles_auto_venv)
+  fi
+fi
 # Alias definitions.
 # You may want to put all your additions into a separate file like
 # ~/.bash_aliases, instead of adding them here directly.

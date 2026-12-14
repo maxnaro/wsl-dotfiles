@@ -108,6 +108,7 @@ class Theme(unittest.TestCase):
             config = (codex / 'config.toml').read_text()
             self.assertEqual(config, original.replace('[tui]\n', '[tui]\ntheme = "dotfiles-kimbie-light"\n'))
         self.assertEqual(command.set_toml_key('', 'tui', 'theme', 'a'), '[tui]\ntheme = "a"\n')
+        self.assertEqual(command.set_toml_key('[tui] # note\nx = 1\n', 'tui', 'theme', 'a'), '[tui] # note\ntheme = "a"\nx = 1\n')
         self.assertEqual(command.mix('#FFFFFF', '#000000', 0.5), '#808080')
 
     def test_apps_reports_codex_configuration_without_session_warning(self):
@@ -273,6 +274,29 @@ class Theme(unittest.TestCase):
             self.assertEqual(events, ['preflight', 'windows', 'apps', 'reload', 'notice'])
             self.assertEqual(stderr.getvalue(), 'Warning: Codex: exit and run codex resume to refresh interface and syntax colours; if still stale, detach/reattach tmux first.\n')
             self.assertEqual((Path(directory) / 'state/mode').read_text(), 'light\n')
+
+    def test_macos_appearance_follows_mode_only_on_darwin(self):
+        command = self.load()
+        with unittest.mock.patch.object(command.subprocess, 'run') as run:
+            with unittest.mock.patch.object(command.sys, 'platform', 'linux'):
+                self.assertEqual(command.macos('light'), 'not macOS; skipped')
+            run.assert_not_called()
+            run.return_value = subprocess.CompletedProcess([], 0, '', '')
+            with unittest.mock.patch.object(command.sys, 'platform', 'darwin'), \
+                 unittest.mock.patch.dict(os.environ, {'DOTFILES_THEME_NO_MACOS': ''}):
+                self.assertEqual(command.macos('light'), 'appearance set')
+                self.assertIn('set dark mode to false', run.call_args.args[0][-1])
+                command.macos('dark')
+                self.assertIn('set dark mode to true', run.call_args.args[0][-1])
+                run.return_value = subprocess.CompletedProcess([], 1, '', 'not authorised')
+                with redirect_stderr(StringIO()) as err:
+                    self.assertEqual(command.macos('dark'), 'appearance not changed')
+                self.assertIn('Warning: macOS appearance not changed: not authorised', err.getvalue())
+            with unittest.mock.patch.object(command.sys, 'platform', 'darwin'), \
+                 unittest.mock.patch.dict(os.environ, {'DOTFILES_THEME_NO_MACOS': '1'}):
+                run.reset_mock()
+                self.assertEqual(command.macos('dark'), 'disabled; skipped')
+                run.assert_not_called()
 
     def test_status_and_failed_preflight_do_not_query_tmux_or_change_state(self):
         command = self.load()
@@ -450,6 +474,16 @@ class Theme(unittest.TestCase):
             self.assertEqual(len(mode['ansi']), 16)
             for color in mode['ansi']:
                 self.assertRegex(color, '^#[0-9A-Fa-f]{6}$')
+
+    def test_installer_app_opt_out(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = self.isolated(directory)
+            env.update(HOME=directory, DOTFILES_THEME_NO_APPS='1')
+            settings = Path(env['CLAUDE_CONFIG_DIR']) / 'settings.json'
+            settings.write_text('{"theme":"auto"}\n')
+            result = subprocess.run([str(ROOT / 'themes/install.sh')], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(settings.read_text(), '{"theme":"auto"}\n')
 
 
 if __name__ == '__main__':
