@@ -20,6 +20,10 @@ BRANCH_PREFIX = 'deps/'
 MARKER = re.compile(r'<!-- dotfiles-updater head=([0-9a-f]{40}) -->')
 
 
+class CandidateRejected(ValueError):
+    """An existing PR is not safe for the updater to modify."""
+
+
 class GitHub:
     def __init__(self, repo):
         if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repo):
@@ -75,13 +79,13 @@ def verify_candidate(base, head, tool):
 
 def verify_files(files):
     if len(files) != 1 or files[0]['filename'] != MANIFEST or files[0]['status'] != 'modified':
-        raise ValueError('Expected only a modified setup/tools.json')
+        raise CandidateRejected('Expected only a modified setup/tools.json')
 
 
 def verify_commits(commits, bot_login):
     if not commits or any((commit.get('author') or {}).get('login') != bot_login
                           or (commit.get('committer') or {}).get('login') != bot_login for commit in commits):
-        raise ValueError('Candidate contains a commit not authored and committed by the updater bot')
+        raise CandidateRejected('Candidate contains a commit not authored and committed by the updater bot')
 
 
 def ci_success(run, pr, repo):
@@ -131,8 +135,13 @@ def publish(api, bot_login, selected=None):
             if not bot_owned(existing, bot_login, api.repo) or not unchanged(existing):
                 print(f'Skipping {branch_name}: branch ownership or published head changed')
                 continue
-            verify_files(api.pages(f'pulls/{existing["number"]}/files?per_page=100'))
-            verify_commits(api.pages(f'pulls/{existing["number"]}/commits?per_page=100'), bot_login)
+            number = existing['number']
+            try:
+                verify_files(api.pages(f'pulls/{number}/files?per_page=100'))
+                verify_commits(api.pages(f'pulls/{number}/commits?per_page=100'), bot_login)
+            except CandidateRejected as exc:
+                print(f'Skipping {branch_name} (PR #{number}): {exc}')
+                continue
             parent = existing['head']['sha']
         else:
             # A branch without the bot's PR is human-owned; never reuse or replace it.
