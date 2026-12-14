@@ -1,11 +1,13 @@
 """Fixture-only tests for privileged updater decisions; no live API calls."""
 import copy
+import io
+from contextlib import redirect_stdout
 import importlib.util
 from pathlib import Path
 import sys
 import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'setup'))
@@ -234,6 +236,79 @@ class UpdatePRPolicy(unittest.TestCase):
             prepare.assert_not_called()
         self.assertTrue(all(method == 'GET' for _, method, _ in api.calls))
 
+
+    def test_publish_skips_rejected_pr_and_publishes_next_tool(self):
+        for files, commits, reason in (
+            ([{'filename': updater.MANIFEST, 'status': 'modified'}],
+             [{'author': {'login': BOT}, 'committer': {'login': 'web-flow'}}],
+             'Candidate contains a commit not authored and committed by the updater bot'),
+            ([{'filename': '.github/workflows/ci.yml', 'status': 'modified'}],
+             [{'author': {'login': BOT}, 'committer': {'login': BOT}}],
+             'Expected only a modified setup/tools.json'),
+        ):
+            with self.subTest(reason=reason):
+                api = Mock(repo=REPO)
+                bat_pr = pull()
+                bat_pr['number'] = 11
+                bat_pr['head']['ref'] = 'deps/bat'
+                base = {tool: {'version': 'v1.2.3'} for tool in ('bat', 'fzf')}
+                candidate = copy.deepcopy(base)
+                candidate['fzf']['version'] = 'v1.2.4'
+                api.manifest.return_value = base
+                candidate_sha = 'c' * 40
+                reads = {
+                    '': {'default_branch': 'main'},
+                    'git/ref/heads/main': {'object': {'sha': BASE}},
+                    f'git/commits/{BASE}': {'tree': {'sha': 'base-tree'}},
+                    'git/blobs': {'sha': 'blob'},
+                    'git/trees': {'sha': 'tree'},
+                    'git/commits': {'sha': candidate_sha},
+                    'git/refs': None,
+                    'pulls': None,
+                }
+                api.api.side_effect = lambda endpoint, *_: reads[endpoint]
+                pages = {
+                    'pulls?state=open&per_page=100': [bat_pr],
+                    'pulls/11/files?per_page=100': files,
+                    'pulls/11/commits?per_page=100': commits,
+                    'git/matching-refs/heads/deps/': [{'ref': 'refs/heads/deps/bat'}],
+                }
+                api.pages.side_effect = pages.__getitem__
+                updates = [{'tool': tool, 'latest': 'v1.2.4', 'classification': 'patch', 'available': True}
+                           for tool in ('bat', 'fzf')]
+                output = io.StringIO()
+                with patch.object(updater.update_tools, 'check_updates', return_value=updates), \
+                     patch.object(updater.update_tools, 'prepare_update', return_value=candidate) as prepare, \
+                     redirect_stdout(output):
+                    updater.publish(api, BOT)
+                self.assertIn(f'Skipping deps/bat (PR #11): {reason}', output.getvalue())
+                prepare.assert_called_once_with(base, 'fzf', 'v1.2.4')
+                api.manifest.assert_called_once_with(BASE)
+                writes = [call.args for call in api.api.call_args_list if len(call.args) > 1]
+                self.assertEqual([(endpoint, method) for endpoint, method, _ in writes], [
+                    ('git/blobs', 'POST'), ('git/trees', 'POST'), ('git/commits', 'POST'),
+                    ('git/refs', 'POST'), ('pulls', 'POST'),
+                ])
+                self.assertEqual(writes[-2][2], {'ref': 'refs/heads/deps/fzf', 'sha': candidate_sha})
+                self.assertEqual(writes[-1][2]['head'], 'deps/fzf')
+
+    def test_publish_does_not_hide_api_failures(self):
+        api = FixtureAPI()
+        original_pages = api.pages
+
+        def pages(endpoint):
+            if '/commits?' in endpoint:
+                raise ValueError('Invalid GitHub response')
+            return original_pages(endpoint)
+
+        api.pages = pages
+        updates = [{'tool': 'nvim', 'latest': 'v0.11.6', 'classification': 'patch', 'available': True}]
+        with patch.object(updater.update_tools, 'check_updates', return_value=updates), \
+             patch.object(updater.update_tools, 'prepare_update') as prepare:
+            with self.assertRaisesRegex(ValueError, 'Invalid GitHub response'):
+                updater.publish(api, BOT)
+            prepare.assert_not_called()
+        self.assertTrue(all(method == 'GET' for _, method, _ in api.calls))
 
 if __name__ == '__main__':
     unittest.main()
