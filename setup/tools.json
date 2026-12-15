@@ -1,14 +1,14 @@
 {
   "fzf": {
-    "version": "v0.75.0",
+    "version": "v0.76.0",
     "assets": {
       "x86_64": {
-        "url": "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_amd64.tar.gz",
-        "sha256": "0d6640f83582d991cf429754baad64b07e3a4e439a6019670f4b91da1314141c"
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz",
+        "sha256": "7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
       },
       "aarch64": {
-        "url": "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_arm64.tar.gz",
-        "sha256": "bd0717badb6a5620387e014bb94209aac4d9eab6ab77b5348eabb0833aeb4d59"
+        "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_arm64.tar.gz",
+        "sha256": "1c392676742a34bbadbfd8d8b5223836016a6da9afdc35e6785e32d57d5e85b4"
       }
     }
   },
@@ -117,22 +117,22 @@
     }
   },
   "fzf-completion": {
-    "version": "v0.75.0",
+    "version": "v0.76.0",
     "file": "completion.bash",
     "assets": {
       "all": {
-        "url": "https://raw.githubusercontent.com/junegunn/fzf/v0.75.0/shell/completion.bash",
-        "sha256": "263f7c4e602c002747175c69efa507bd3fb663633bb2419efda2e7641ffb6912"
+        "url": "https://raw.githubusercontent.com/junegunn/fzf/v0.76.0/shell/completion.bash",
+        "sha256": "70be6f055b5a8577e8864ef58c18cd281b38c5c276f722a2f9158e152e3c2358"
       }
     }
   },
   "fzf-key-bindings": {
-    "version": "v0.75.0",
+    "version": "v0.76.0",
     "file": "key-bindings.bash",
     "assets": {
       "all": {
-        "url": "https://raw.githubusercontent.com/junegunn/fzf/v0.75.0/shell/key-bindings.bash",
-        "sha256": "89103adb2e29816b0ed8f36814ce4c95945a5f1c7dcd3b0620d2973ea2dbd6ea"
+        "url": "https://raw.githubusercontent.com/junegunn/fzf/v0.76.0/shell/key-bindings.bash",
+        "sha256": "5195d64949263c62cfe88d7dbfe4cfa3183380533a41d226acbe243108b0119f"
       }
     }
   },
