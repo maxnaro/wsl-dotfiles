@@ -140,15 +140,15 @@
     "commit": "6ed2de893795b71c3ceaa1599b0585fc8cb23c56"
   },
   "sesh": {
-    "version": "v2.34.0",
+    "version": "v2.38.0",
     "assets": {
       "x86_64": {
-        "url": "https://github.com/joshmedeski/sesh/releases/download/v2.34.0/sesh_Linux_x86_64.tar.gz",
-        "sha256": "ca5742e47ee31b3181c4cb4fa0b6486bf357982600f313a2a5794303cb2063f2"
+        "url": "https://github.com/joshmedeski/sesh/releases/download/v2.38.0/sesh_Linux_x86_64.tar.gz",
+        "sha256": "a7f5b821501e726bef763f4f1d76b7e31440a6072cbe78e75d6d05433894bb26"
       },
       "aarch64": {
-        "url": "https://github.com/joshmedeski/sesh/releases/download/v2.34.0/sesh_Linux_arm64.tar.gz",
-        "sha256": "8f9b369ac2164846120da4ebdce465a6803737a8a0879a334635441d050dcef5"
+        "url": "https://github.com/joshmedeski/sesh/releases/download/v2.38.0/sesh_Linux_arm64.tar.gz",
+        "sha256": "2480ef91e248fb55d716f64dbde170a64c3b36b9a88555277fd5ce826969b554"
       }
     }
   },
