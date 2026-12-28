@@ -65,15 +65,15 @@
     }
   },
   "fish": {
-    "version": "4.9.3",
+    "version": "4.10.0",
     "assets": {
       "x86_64": {
-        "url": "https://github.com/fish-shell/fish-shell/releases/download/4.9.3/fish-4.9.3-linux-x86_64.tar.xz",
-        "sha256": "8f643d10ad1abb0ef7072764c01ceb5cf61b2d373fda400cf60f0bad69b7e095"
+        "url": "https://github.com/fish-shell/fish-shell/releases/download/4.10.0/fish-4.10.0-linux-x86_64.tar.xz",
+        "sha256": "94536e26ee0edfc849ca6fa51dd43250365d3f26f17340a1d54af1749c8ffae6"
       },
       "aarch64": {
-        "url": "https://github.com/fish-shell/fish-shell/releases/download/4.9.3/fish-4.9.3-linux-aarch64.tar.xz",
-        "sha256": "57349f0111728c64b703a84e611aa97ff4d1fa8466385d64e67bd5bc3ffa49fc"
+        "url": "https://github.com/fish-shell/fish-shell/releases/download/4.10.0/fish-4.10.0-linux-aarch64.tar.xz",
+        "sha256": "9565abfb3c873a542728ff9a2f9748971c9067d67362f4280fa86ae62502c5d6"
       }
     }
   },
